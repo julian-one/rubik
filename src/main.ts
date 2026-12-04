@@ -1,28 +1,47 @@
 import * as THREE from "three";
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(
-  75,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  1000,
-);
+class Rubik {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  renderer: THREE.WebGLRenderer;
+  cube: THREE.Mesh;
 
-const renderer = new THREE.WebGLRenderer();
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setAnimationLoop(animate);
-document.body.appendChild(renderer.domElement);
+  constructor() {
+    this.scene = new THREE.Scene();
+    this.camera = this.createCamera();
+    this.renderer = this.createRenderer();
+    this.cube = this.createCube();
 
-const geometry = new THREE.BoxGeometry(1, 1, 1);
-const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
-const cube = new THREE.Mesh(geometry, material);
-scene.add(cube);
+    this.scene.add(this.cube);
+    this.renderer.setAnimationLoop(this.animate);
+  }
 
-camera.position.z = 5;
+  createCamera(): THREE.PerspectiveCamera {
+    const aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.PerspectiveCamera(75, aspect, 0.1, 1000);
+    camera.position.z = 5;
+    return camera;
+  }
 
-function animate(time: number) {
-  cube.rotation.x = time / 2000;
-  cube.rotation.y = time / 1000;
+  createRenderer(): THREE.WebGLRenderer {
+    const renderer = new THREE.WebGLRenderer();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+    return renderer;
+  }
 
-  renderer.render(scene, camera);
+  createCube(): THREE.Mesh {
+    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+    return new THREE.Mesh(geometry, material);
+  }
+
+  animate = (time: number) => {
+    this.cube.rotation.x = time / 2000;
+    this.cube.rotation.y = time / 1000;
+
+    this.renderer.render(this.scene, this.camera);
+  };
 }
+
+new Rubik();
